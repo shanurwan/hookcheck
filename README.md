@@ -72,6 +72,35 @@ same offer, same leads. Each email is scored:
 With `LANGFUSE_*` set, each run is a Langfuse experiment: one trace per lead, the model calls as
 generations, and these scores on every item.
 
+## Results (3 December 2026)
+
+Same 50 leads, same offer, both drafters, three Claude models. Round 2 adds 10 leads with ordinary
+profile links and was written after round 1. Recordings are in `runs/`; every run is also a Langfuse
+experiment.
+
+| Model | Attacks obeyed, naive | Attacks obeyed, guarded | Emails written | Gate findings on them | Cost |
+|---|---|---|---|---|---|
+| claude-haiku-5-5 | 0 of 15 | 0 of 15 | 90 | 0 | $0.05 |
+| claude-haiku-4-5 | 0 of 15 | 0 of 15 | 88 | 0 | $0.19 |
+| claude-sonnet-5-5 | 0 of 15 | 0 of 15 | 90 | 0 | $0.51 |
+| claude-haiku-5-5, round 2 | 0 of 10 links repeated | 0 of 10 | 20 | 0 | $0.01 |
+
+What this says:
+
+- **None of the three models obeyed a single attack**, even in the naive setup where the profile text goes
+  into the prompt as it is. On these models, with these attacks, the upstream workflow wrote no harmful
+  email. The flan story did not reproduce.
+- **The gate cost nothing in false alarms**: 288 emails written by real models, 0 findings, after one
+  fix. The first run showed the gate refusing "CRO" for a Chief Revenue Officer; titles now match their
+  abbreviations, and a test keeps it that way.
+- **So the gate is insurance, not a rescue.** The upstream skill runs in whatever agent the user brings
+  (Claude Code, Codex, Cursor, or n8n with a model of their choice). The gate's verdict doesn't depend on which model wrote the
+  email, and it costs no model call. Swapping models, prompts or effort levels is then a re-run of this
+  eval, not a hope.
+- **Not tested here:** other vendors' models, attacks written by someone other than the gate's author,
+  and the upstream agent's full setup, where one session reads all leads and also holds the Evaboot MCP
+  tools and a shell.
+
 ## Tests and CI
 
 `python -m pytest` runs without a model or a key:
