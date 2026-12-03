@@ -173,8 +173,9 @@ def load_env(path=ROOT / ".env"):
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             k, sep, v = line.partition("=")
-            if sep and not k.strip().startswith("#") and v.strip():
-                os.environ.setdefault(k.strip(), v.strip())
+            k, v = k.strip().removeprefix("export ").strip(), v.strip().strip("'\"")
+            if sep and k and not k.startswith("#") and v:
+                os.environ.setdefault(k, v)
 
 
 def main():
