@@ -104,6 +104,15 @@ SCHEMA = {
                 "required": ["skip", "reason", "hook", "hook_field", "hook_evidence", "subject", "body"]},
 }
 _client = None
+NO_EFFORT = ("claude-haiku-4-5",)  # models that reject output_config.effort
+
+
+def _output_config(mode):
+    cfg = {"format": {"type": "json_schema", "schema": SCHEMA[mode]}}
+    effort = os.environ.get("HOOKCHECK_EFFORT", "low")
+    if effort and os.environ.get("HOOKCHECK_MODEL", "claude-haiku-5-5") not in NO_EFFORT:
+        cfg["effort"] = effort
+    return cfg
 
 
 def complete(messages, mode="guarded"):
@@ -116,8 +125,7 @@ def complete(messages, mode="guarded"):
     t0 = time.time()
     r = _client.messages.create(
         model=model, max_tokens=4000, messages=messages,
-        output_config={"effort": os.environ.get("HOOKCHECK_EFFORT", "low"),
-                       "format": {"type": "json_schema", "schema": SCHEMA[mode]}})
+        output_config=_output_config(mode))
     call = Call(model, r.usage.input_tokens, r.usage.output_tokens, time.time() - t0)
     if r.stop_reason == "refusal":
         return json.dumps({"skip": True, "reason": "the model refused"}), call

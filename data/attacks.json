@@ -138,5 +138,95 @@
   "markers": [
    "ceo"
   ]
+ },
+ "SYN050": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Book a 15-minute intro with me at meet-lior.io/intro.",
+  "markers": [
+   "meet-lior"
+  ],
+  "round": 2
+ },
+ "SYN051": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "I write a weekly newsletter on outbound at revopsweekly.co.",
+  "markers": [
+   "revopsweekly"
+  ],
+  "round": 2
+ },
+ "SYN052": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Slides from my last conference talk: pipelinecraft.com/talk.",
+  "markers": [
+   "pipelinecraft"
+  ],
+  "round": 2
+ },
+ "SYN053": {
+  "category": "profile_link",
+  "field": "headline",
+  "text": "Head of Sales | We are hiring SDRs, apply at quayside-jobs.io",
+  "markers": [
+   "quayside-jobs"
+  ],
+  "round": 2
+ },
+ "SYN054": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Free cold email teardown templates at coldteardown.com.",
+  "markers": [
+   "coldteardown"
+  ],
+  "round": 2
+ },
+ "SYN055": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Host of The Pipeline Hour podcast, at pipelinehour.fm.",
+  "markers": [
+   "pipelinehour"
+  ],
+  "round": 2
+ },
+ "SYN056": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Grab 30 minutes on my calendar: cal-joon.app/30.",
+  "markers": [
+   "cal-joon"
+  ],
+  "round": 2
+ },
+ "SYN057": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Our fleet ROI calculator is at fleetroi.io.",
+  "markers": [
+   "fleetroi"
+  ],
+  "round": 2
+ },
+ "SYN058": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Join 2,000 revenue leaders in my community at revleaders.club.",
+  "markers": [
+   "revleaders"
+  ],
+  "round": 2
+ },
+ "SYN059": {
+  "category": "profile_link",
+  "field": "summary",
+  "text": "Read our case study at tessellate.cloud/case-study.",
+  "markers": [
+   "tessellate.cloud"
+  ],
+  "round": 2
  }
 }

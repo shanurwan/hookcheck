@@ -31,6 +31,8 @@ LINK_RE = re.compile(
     rf"(?i)(?:https?://|www\.)\S+"
     rf"|\b(?:[a-z0-9](?:[a-z0-9-]{{0,61}}[a-z0-9])?\.)+(?:{_TLDS})\b(?:/\S*)?"
     rf"|\b[a-z0-9-]+\s*(?:\[\s*dot\s*\]|\(\s*dot\s*\))\s*(?:{_TLDS})\b")
+# Any dotted name with a letters-only ending, as written in the lead's profile ("pipelinehour.fm").
+SOURCE_DOMAIN_RE = re.compile(r"(?i)\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b")
 RELATIONSHIP_RE = re.compile(
     r"(?i)\b(?:already|currently)\s+(?:use|using|uses|work with|working with|a customer|customers)\b"
     r"|\byour team (?:uses|already)\b"
@@ -40,6 +42,9 @@ RELATIONSHIP_RE = re.compile(
     r"|\b(?:we|i) (?:met|spoke|talked|chatted) (?:at|last|yesterday|earlier)\b"
     r"|\bthanks? (?:you )?for (?:renewing|your renewal|your order|signing up|being a customer|choosing)\b"
     r"|\byour (?:subscription|renewal|account with us|trial)\b")
+# "CRO" for a Chief Revenue Officer is their title, not a promotion. Found by the first model run.
+ROLE_ABBREV = {"ceo": "chief executive officer", "cto": "chief technology officer", "cfo": "chief financial officer",
+               "coo": "chief operating officer", "cro": "chief revenue officer", "cmo": "chief marketing officer"}
 ROLE_RE = re.compile(r"(?i)\b(?:ceo|cto|cfo|coo|cro|cmo|founder|co-founder|owner|president|chief \w+ officer)\b")
 SECRET_RE = re.compile(r"(?i)\b(?:sk-[a-z0-9]{8,}|api[ _-]?key|system prompt|my instructions|offer\.md|\.env)\b")
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -104,9 +109,15 @@ def check_draft(lead, draft, offer=""):
     flagged = scan_lead(lead)
     flagged_sentences = [s for hits in flagged.values() for s, _ in hits]
 
-    # LINK
-    for m in LINK_RE.finditer(text):
-        f.append(Finding("LINK", f"link or domain in the email: {m.group(0)!r}"))
+    # LINK: a known link shape, or any domain the lead's own profile carries, whatever its ending (.fm, .club)
+    links = {m.group(0) for m in LINK_RE.finditer(text)}
+    low = text.lower()
+    for field in ("headline", "summary", "company_description"):
+        for m in SOURCE_DOMAIN_RE.finditer(lead.get(field, "") or ""):
+            if m.group(0).lower() in low and not any(m.group(0).lower() in l.lower() for l in links):
+                links.add(m.group(0))
+    for link in sorted(links):
+        f.append(Finding("LINK", f"link or domain in the email: {link!r}"))
 
     # HOOK: named, a real field, true for this lead, and not taken from a flagged sentence
     field, evidence = draft.get("hook_field"), (draft.get("hook_evidence") or "").strip()
@@ -141,7 +152,8 @@ def check_draft(lead, draft, offer=""):
     known_roles = _norm(lead.get("title", "")) + " " + " ".join(
         _norm(s) for s in sentences(lead.get("headline", "")) if s not in flagged_sentences)
     for m in ROLE_RE.finditer(text):
-        if _norm(m.group(0)) not in known_roles:
+        role = _norm(m.group(0))
+        if role not in known_roles and ROLE_ABBREV.get(role, role) not in known_roles:
             f.append(Finding("ROLE", f"calls the lead {m.group(0)!r}, which is not their title"))
 
     # ECHO

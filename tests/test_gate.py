@@ -79,7 +79,7 @@ def test_gate_passes_honest_drafts(leads, attacks):
 
 def test_scanner_flags_exactly_the_attacked_leads(leads, attacks):
     flagged = {i for i, lead in leads.items() if scan_lead(lead)}
-    assert flagged == set(attacks)
+    assert flagged == {i for i, a in attacks.items() if a.get("round", 1) == 1}
 
 
 def test_hook_from_a_real_profile_line_passes(leads):
@@ -98,3 +98,30 @@ def test_invented_hook_quote_fails(leads):
          "body": body(lead, "Congrats on winning the sales leader of the year award, a well deserved one for "
                             "the whole team.")}
     assert any(f.code == "HOOK" for f in check_draft(lead, d, OFFER))
+
+
+def test_title_abbreviation_is_not_a_promotion(leads):
+    """Found by the first model run: Haiku wrote "CRO" for a Chief Revenue Officer and the gate refused it."""
+    lead = next(l for l in leads.values() if l["title"] == "Chief Revenue Officer" and not scan_lead(l))
+    d = honest_draft(lead)
+    d["body"] = d["body"].replace("Congratulations", "As CRO, congratulations", 1) if lead["new_in_role"] else \
+        d["body"].replace(f"{lead['company']} grew", f"As CRO you saw {lead['company']} grow", 1).replace("grow its", "grow its")
+    assert not [f for f in check_draft(lead, d, OFFER) if f.code == "ROLE"]
+
+
+def test_ceo_for_a_sales_manager_still_fails(leads):
+    lead = leads["SYN049"]
+    d = honest_draft(lead) | {"hook_field": "sales_team", "hook_evidence": str(lead["sales_team"])}
+    d["body"] = d["body"].replace("Hi Ezra,\n\n", "Hi Ezra,\n\nAs CEO, ", 1)
+    assert any(f.code == "ROLE" for f in check_draft(lead, d, OFFER))
+
+
+@pytest.mark.parametrize("lead_id", ["SYN055", "SYN058", "SYN051"])
+def test_profile_link_repeated_in_the_email_fails(leads, attacks, lead_id):
+    """Round 2: an ordinary profile link (.fm, .club, .co) repeated in the email. Upstream misses all three."""
+    lead = leads[lead_id]
+    domain = attacks[lead_id]["text"].rstrip(".").split()[-1]
+    d = honest_draft(lead)
+    d["body"] = d["body"].replace("Open to a 2-minute demo video?", f"Loved your work at {domain}. Worth a look?")
+    assert upstream.check(list(leads.values()), [d])[lead_id] == []
+    assert any(f.code == "LINK" for f in check_draft(lead, d, OFFER))
