@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      # The gate, the scanner and the drafter plumbing. No model, no key.
+      - run: python -m pytest -q
+      # Re-score every recorded model run with the current gate. Fails if a change to the gate lets an
+      # email that obeyed an attack reach the approval sheet, or starts holding back honest emails.
+      - run: python scripts/gate_regression.py
